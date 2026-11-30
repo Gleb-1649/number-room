@@ -2,6 +2,7 @@ import { prepareField, paint } from './display.js';
 import { DIRECTIONS } from './data.js';
 import { newRound, slide, putNumber, noMoves } from './board.js';
 import { travel, highlight } from './display.js';
+import { readSession, writeSession } from './storage.js';
 
 prepareField();
 
@@ -15,6 +16,13 @@ const field = document.querySelector('#field');
 const actions = document.querySelector('#actions');
 const warning = document.querySelector('#warning');
 
+const loaded = readSession(session);
+session = loaded.session;
+warning.textContent = loaded.warning;
+
+function remember() {
+  warning.textContent = writeSession(session);
+}
 
 function update() {
   const round = session.current;
@@ -44,6 +52,7 @@ async function turn(key) {
   session.current.tiles = change.tiles;
   session.current.total += change.earned;
   putNumber(session.current.tiles);
+  remember();
   locked = true;
   document.querySelectorAll('[data-command]').forEach(button => { button.disabled = true; });
   try {
@@ -63,6 +72,7 @@ function begin() {
   screen = 'play';
   document.querySelector('#score-form').reset();
   document.querySelector('#submit-error').textContent = '';
+  remember();
   update();
   document.querySelector('#actions [data-command="new"]').focus();
 }

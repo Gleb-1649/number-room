@@ -40,4 +40,30 @@ export function paint(tiles) {
   }
 }
 
+export async function travel(targets) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const step = (layer.clientWidth + parseFloat(getComputedStyle(layer).getPropertyValue('--space'))) / WIDTH;
+  const animations = [];
+  for (const [id, destination] of Object.entries(targets)) {
+    const element = elements.get(id);
+    if (!element) continue;
+    const dx = (destination.x - Number(element.dataset.x)) * step;
+    const dy = (destination.y - Number(element.dataset.y)) * step;
+    animations.push(element.animate([
+      { transform: 'translate(0, 0)' },
+      { transform: `translate(${dx}px, ${dy}px)` }
+    ], { duration: 170, easing: 'ease-out', fill: 'forwards' }));
+  }
+  await Promise.all(animations.map(animation => animation.finished));
+  animations.forEach(animation => animation.cancel());
+}
+
+export function highlight(ids) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  ids.forEach(id => {
+    elements.get(id)?.animate([
+      { transform: 'scale(1)' }, { transform: 'scale(1.13)' }, { transform: 'scale(1)' }
+    ], { duration: 180 });
+  });
+}
 

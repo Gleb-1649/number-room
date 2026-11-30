@@ -1,6 +1,7 @@
 import { prepareField, paint } from './display.js';
 import { DIRECTIONS } from './data.js';
 import { newRound, slide, putNumber, noMoves } from './board.js';
+import { travel, highlight } from './display.js';
 
 prepareField();
 
@@ -27,6 +28,7 @@ function update() {
   actions.hidden = stopped;
   field.style.touchAction = stopped ? 'auto' : 'none';
   document.querySelector('#hint').textContent = stopped ? 'Нет соседних равных чисел и свободных клеток.' : 'Перемещай плитки стрелками.';
+  if (!stopped) document.querySelector('#hint').textContent = 'Стрелки на компьютере, свайпы на телефоне.';
   document.querySelectorAll('[data-command="new"]').forEach(button => { button.disabled = locked; });
   document.querySelector('[data-command="play"]').disabled = locked;
   if (stopped) {
@@ -44,8 +46,14 @@ async function turn(key) {
   putNumber(session.current.tiles);
   locked = true;
   document.querySelectorAll('[data-command]').forEach(button => { button.disabled = true; });
+  try {
+    await travel(change.targets);
+  } catch (error) {
+    console.warn('Анимация прервана, показываю итог хода:', error);
+  }
   locked = false;
   update();
+  highlight(change.combined);
 }
 
 function begin() {
@@ -73,6 +81,25 @@ document.querySelector('main').addEventListener('click', event => {
   if (command === 'new') begin();
 });
 
+let touch = null;
+field.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || locked || screen !== 'play' || noMoves(session.current.tiles)) return;
+  touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  field.setPointerCapture(event.pointerId);
+});
+field.addEventListener('pointerup', event => {
+  if (!touch || touch.id !== event.pointerId) return;
+  const dx = event.clientX - touch.x;
+  const dy = event.clientY - touch.y;
+  touch = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return;
+  const key = Math.abs(dx) > Math.abs(dy)
+    ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft')
+    : (dy > 0 ? 'ArrowDown' : 'ArrowUp');
+  turn(key);
+});
+field.addEventListener('pointercancel', () => { touch = null; });
+field.addEventListener('lostpointercapture', () => { touch = null; });
 
 
 update();

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Комната чисел — игра 2048 с управлением свайпами.">
+  <title>Комната чисел — 2048</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/game.css">
+  <script type="module" src="scripts/main.js"></script>
+</head>
+<body>
+  <header class="topbar"><a href="./" aria-label="Комната чисел, главная">Комната чисел</a><span>2048</span></header>
+  <main>
+    <section id="play-screen" class="room" aria-labelledby="game-title">
+      <div class="side">
+        <p class="caption">Игра с числами</p>
+        <h1 id="game-title">Собери<br>2048</h1>
+        <p class="description">Один ход может изменить всё поле.</p>
+        <dl class="counter"><dt>Текущий счёт</dt><dd id="total">0</dd></dl>
+        <div id="actions" class="actions">
+          <button type="button" data-command="new" disabled>Новая партия</button>
+          <button type="button" data-command="back" disabled>Отменить ход</button>
+          <button type="button" data-command="scores" disabled>Лучшие результаты</button>
+        </div>
+        <p id="hint" class="hint">Игровое поле 4 × 4.</p>
+      </div>
+      <div class="playing-area">
+        <div class="field-border">
+          <div id="field" role="group" aria-label="Поле с числами, 4 строки и 4 столбца">
+            <div id="slots" class="slots" aria-hidden="true"></div>
+            <div id="numbers" class="numbers"></div>
+          </div>
+        </div>
+        <section id="ending" class="ending" hidden aria-labelledby="ending-title">
+          <h2 id="ending-title" tabindex="-1">Партия закончилась</h2>
+          <p>Итог: <strong id="round-score">0</strong> очков</p>
+          <p id="submitted" role="status"></p>
+          <form id="score-form" hidden>
+            <label for="nickname">Как подписать результат?</label>
+            <div class="form-line"><input id="nickname" required maxlength="20" autocomplete="nickname"><button type="submit">Записать</button></div>
+          </form>
+          <p id="submit-error" class="warning" role="status"></p>
+          <div class="end-actions"><button type="button" data-command="new">Начать заново</button><button id="end-scores" type="button" data-command="scores" disabled>Посмотреть рекорды</button></div>
+        </section>
+      </div>
+    </section>
+    <section id="score-screen" class="score-screen" hidden aria-labelledby="scores-heading">
+      <div class="scores-heading"><h2 id="scores-heading" tabindex="-1">Таблица результатов</h2><button type="button" data-command="play">К партии</button></div>
+      <p>Десять лучших записей в этом браузере. При равных очках выше результат, записанный раньше.</p>
+      <p id="empty-scores">Здесь появится первая законченная партия.</p>
+      <div class="table-wrap"><table id="score-table" hidden><thead><tr><th scope="col">Игрок</th><th scope="col">Очки</th><th scope="col">Дата</th></tr></thead><tbody id="score-rows"></tbody></table></div>
+    </section>
+    <p id="warning" class="warning" role="status"></p>
+    <footer>
+      <p>Стрелки на клавиатуре или свайп по полю на телефоне.</p>
+      <p>Равные соседние плитки складываются, затем слияние повторяется: 4 + 4 + 4 + 4 превращается в 16. Игра идёт, пока есть возможные ходы.</p>
+    </footer>
+  </main>
+  <template id="number-template"><div class="number"></div></template>
+  <template id="score-template"><tr><td class="person"></td><td class="points"></td><td class="date"></td></tr></template>
+</body>
+</html>

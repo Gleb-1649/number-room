@@ -41,5 +41,5 @@ tests/board.test.mjs
 
 - [Условия лабораторной](https://github.com/elmosmokinweed/WEB2025Q26LB3)
 - [Код на GitHub](https://github.com/Gleb-1649/number-room)
-- [Игра на GitHub Pages](https://gleb-1649.github.io/number-room/) — адрес заработает после настройки публикации.
+- [Игра на GitHub Pages](https://gleb-1649.github.io/number-room/)
 - Видео: пока не записано.

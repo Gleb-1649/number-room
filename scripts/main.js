@@ -43,6 +43,7 @@ function update() {
   document.querySelectorAll('[data-command="scores"]').forEach(button => { button.disabled = locked; });
   document.querySelector('#score-form').hidden = !stopped || round.submitted;
   document.querySelector('#submitted').textContent = round.submitted ? 'Ваш рекорд сохранён.' : 'Запиши результат, чтобы он попал в таблицу.';
+  document.querySelector('[data-command="back"]').disabled = locked || stopped || !session.backup;
   if (stopped) {
     document.querySelector('#round-score').textContent = round.total;
     if (wasHidden && screen === 'play') document.querySelector('#ending-title').focus();
@@ -53,6 +54,7 @@ async function turn(key) {
   if (locked || screen !== 'play' || noMoves(session.current.tiles)) return;
   const change = slide(session.current.tiles, key);
   if (!change.changed) return;
+  session.backup = structuredClone(session.current);
   session.current.tiles = change.tiles;
   session.current.total += change.earned;
   putNumber(session.current.tiles);
@@ -104,6 +106,13 @@ document.querySelector('main').addEventListener('click', event => {
     update();
     const target = noMoves(session.current.tiles) ? '#ending-title' : '#actions [data-command="scores"]';
     document.querySelector(target).focus();
+  }
+  if (command === 'back' && session.backup && !noMoves(session.current.tiles)) {
+    session.current = session.backup;
+    session.backup = null;
+    remember();
+    update();
+    document.querySelector('#hint').textContent = 'Вернул положение до последнего хода.';
   }
 });
 

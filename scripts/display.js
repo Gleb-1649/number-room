@@ -67,3 +67,16 @@ export function highlight(ids) {
   });
 }
 
+export function showTable(scores) {
+  const body = document.querySelector('#score-rows');
+  body.replaceChildren();
+  scores.forEach(score => {
+    const fragment = document.querySelector('#score-template').content.cloneNode(true);
+    fragment.querySelector('.person').textContent = score.player;
+    fragment.querySelector('.points').textContent = score.points;
+    fragment.querySelector('.date').textContent = new Date(score.at).toLocaleDateString('ru-RU');
+    body.append(fragment);
+  });
+  document.querySelector('#empty-scores').hidden = scores.length > 0;
+  document.querySelector('#score-table').hidden = scores.length === 0;
+}

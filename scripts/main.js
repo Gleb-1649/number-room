@@ -3,6 +3,7 @@ import { DIRECTIONS } from './data.js';
 import { newRound, slide, putNumber, noMoves } from './board.js';
 import { travel, highlight } from './display.js';
 import { readSession, writeSession } from './storage.js';
+import { showTable } from './display.js';
 
 prepareField();
 
@@ -39,6 +40,9 @@ function update() {
   if (!stopped) document.querySelector('#hint').textContent = 'Стрелки на компьютере, свайпы на телефоне.';
   document.querySelectorAll('[data-command="new"]').forEach(button => { button.disabled = locked; });
   document.querySelector('[data-command="play"]').disabled = locked;
+  document.querySelectorAll('[data-command="scores"]').forEach(button => { button.disabled = locked; });
+  document.querySelector('#score-form').hidden = !stopped || round.submitted;
+  document.querySelector('#submitted').textContent = round.submitted ? 'Ваш рекорд сохранён.' : 'Запиши результат, чтобы он попал в таблицу.';
   if (stopped) {
     document.querySelector('#round-score').textContent = round.total;
     if (wasHidden && screen === 'play') document.querySelector('#ending-title').focus();
@@ -89,6 +93,18 @@ document.querySelector('main').addEventListener('click', event => {
   if (!button || button.disabled || locked) return;
   const command = button.dataset.command;
   if (command === 'new') begin();
+  if (command === 'scores') {
+    screen = 'scores';
+    showTable(session.scores);
+    update();
+    document.querySelector('#scores-heading').focus();
+  }
+  if (command === 'play') {
+    screen = 'play';
+    update();
+    const target = noMoves(session.current.tiles) ? '#ending-title' : '#actions [data-command="scores"]';
+    document.querySelector(target).focus();
+  }
 });
 
 let touch = null;
@@ -111,5 +127,32 @@ field.addEventListener('pointerup', event => {
 field.addEventListener('pointercancel', () => { touch = null; });
 field.addEventListener('lostpointercapture', () => { touch = null; });
 
+document.querySelector('#score-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!noMoves(session.current.tiles) || session.current.submitted) return;
+  const player = document.querySelector('#nickname').value.trim();
+  const error = document.querySelector('#submit-error');
+  if (!player || player.length > 20) {
+    error.textContent = 'Нужно имя: до 20 символов, не одни пробелы.';
+    document.querySelector('#nickname').focus();
+    return;
+  }
+  const record = { round: session.current.round, player, points: session.current.total, at: new Date().toISOString() };
+  const scores = session.scores.filter(item => item.round !== record.round);
+  scores.push(record);
+  scores.sort((first, second) => second.points - first.points || first.at.localeCompare(second.at));
+  const next = { ...session, current: { ...session.current, submitted: true }, scores: scores.slice(0, 10) };
+  const message = writeSession(next);
+  if (message) {
+    error.textContent = 'Запись не сохранена. Проверь, разрешено ли браузеру хранить данные, и повтори попытку.';
+    warning.textContent = message;
+    return;
+  }
+  session = next;
+  warning.textContent = '';
+  error.textContent = '';
+  update();
+  document.querySelector('#ending [data-command="new"]').focus();
+});
 
 update();

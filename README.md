@@ -39,8 +39,6 @@ tests/board.test.mjs
 
 Партия хранится в localStorage. Это локальные данные: на другом устройстве их не будет. Если запись не удалась, игра покажет сообщение и продолжит работать в текущей вкладке.
 
-**Ссылки для сдачи**
-
 - [Условия лабораторной](https://github.com/elmosmokinweed/WEB2025Q26LB3)
 - [Код на GitHub](https://github.com/Gleb-1649/number-room)
 - [Игра на GitHub Pages](https://gleb-1649.github.io/number-room/) — адрес заработает после настройки публикации.
